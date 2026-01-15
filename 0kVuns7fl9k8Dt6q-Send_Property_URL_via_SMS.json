@@ -1,0 +1,219 @@
+{
+  "name": "Send Property URL via SMS",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "send-property-url",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "02221a4d-4d2e-4142-bb8b-7bd209352741",
+      "name": "Webhook",
+      "webhookId": "2af97b53-1207-4d9d-90de-bdeead1c065a"
+    },
+    {
+      "parameters": {
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "value": "appUm5Utwto9Hrdvr",
+          "mode": "list",
+          "cachedResultName": "NexKey CRM",
+          "cachedResultUrl": "https://airtable.com/appUm5Utwto9Hrdvr"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tbluGsyL0Yme5JUna",
+          "mode": "list",
+          "cachedResultName": "Buyers",
+          "cachedResultUrl": "https://airtable.com/appUm5Utwto9Hrdvr/tbluGsyL0Yme5JUna"
+        },
+        "filterByFormula": "={Buyer ID} = \"{{$node[\"Webhook\"].json[\"body\"][\"buyer_id\"]}}\"",
+        "returnAll": false,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        208,
+        0
+      ],
+      "id": "4fcd65c3-2ea4-4e56-845c-0b3997b002ec",
+      "name": "Get Buyer",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "6igUEuUFP8ABKztZ",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "value": "appUm5Utwto9Hrdvr",
+          "mode": "list",
+          "cachedResultName": "NexKey CRM",
+          "cachedResultUrl": "https://airtable.com/appUm5Utwto9Hrdvr"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblJctIKwWeGCg6al",
+          "mode": "list",
+          "cachedResultName": "Deals",
+          "cachedResultUrl": "https://airtable.com/appUm5Utwto9Hrdvr/tblJctIKwWeGCg6al"
+        },
+        "filterByFormula": "={Deal ID} = \"{{$node[\"Webhook\"].json[\"body\"][\"deal_id\"]}}\"",
+        "returnAll": false,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        416,
+        0
+      ],
+      "id": "45cfd08e-a4c2-4972-9ad3-e84c5bcde01c",
+      "name": "Get Deal",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "6igUEuUFP8ABKztZ",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "from": "+19784320525",
+        "to": "={{$node[\"Edit Fields\"].json[\"phone_e164\"]}}",
+        "message": "=Hi {{$node[\"Get Buyer\"].json[\"Full Name\"]}}!\nHere’s the property we discussed:\n{{$node[\"Get Deal\"].json[\"URL\"]}}\nReply STOP to opt out.",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.twilio",
+      "typeVersion": 1,
+      "position": [
+        832,
+        0
+      ],
+      "id": "ed8af51b-0718-49fa-bfea-74e00e0b8c0c",
+      "name": "Send SMS",
+      "credentials": {
+        "twilioApi": {
+          "id": "bAwNAYIeV0WEW43D",
+          "name": "Twilio account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        1040,
+        0
+      ],
+      "id": "7966d412-9dfc-45da-a0f2-82507c99f705",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "49e53280-5abd-474e-a663-162b6168f54e",
+              "name": "=phone_e164",
+              "value": "={{\n(() => {\n  const raw = ($node[\"Get Buyer\"].json[\"Phone\"] ?? \"\").toString().trim();\n  if (!raw) return \"\";\n\n  let s = raw.replace(/\\s+/g, \"\");\n  if (s.startsWith(\"00\")) s = \"+\" + s.slice(2);\n  if (s.startsWith(\"+\")) return s;\n\n  const only = s.replace(/\\D/g, \"\");\n  if (only.length === 11 && only.startsWith(\"1\")) return \"+\" + only;\n  if (only.length === 10) return \"+1\" + only;\n  return \"+\" + only;\n})()\n}}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        624,
+        0
+      ],
+      "id": "908c4c71-1130-4cbf-a79f-da8636b76127",
+      "name": "Edit Fields"
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Get Buyer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Buyer": {
+      "main": [
+        [
+          {
+            "node": "Get Deal",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Deal": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send SMS": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Send SMS",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "pinData": {},
+  "triggerCount": 1,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  }
+}

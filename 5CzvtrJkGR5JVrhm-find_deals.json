@@ -1,0 +1,375 @@
+{
+  "name": "find-deals",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "49c6bc99-5a2b-403c-a7db-d810c08ed0cf",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "1b45ca05-a6e6-44a8-a89c-e893b43baaa6",
+      "name": "Webhook",
+      "webhookId": "49c6bc99-5a2b-403c-a7db-d810c08ed0cf"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Read from body.query (fallbacks in case you reuse later)\nconst q = $json.body?.query || $json.query || $json.prefs || {};\n\nfunction esc(v) { return String(v).replace(/\"/g, '\\\\\"'); }\nfunction num(v) { const n = Number(v); return Number.isFinite(n) ? n : null; }\n\nconst parts = ['{Status} = \"Active\"']; // always require Active\n\n// Optional filters — include only when provided\nif (q.city && String(q.city).trim()) {\n  parts.push(`LOWER({City}) = LOWER(\"${esc(String(q.city).trim())}\")`);\n}\nif (q.state && String(q.state).trim()) {\n  parts.push(`{State} = \"${esc(String(q.state).trim())}\"`);\n}\nif (q.zip && String(q.zip).trim()) {\n  parts.push(`{Zip} = ${Number(q.zip)}`); // Zip is numeric in your table\n}\nconst minPrice = num(q.minPrice); if (minPrice !== null) parts.push(`{Asking Price} >= ${minPrice}`);\nconst maxPrice = num(q.maxPrice); if (maxPrice !== null) parts.push(`{Asking Price} <= ${maxPrice}`);\nconst bedsMin  = num(q.bedsMin);  if (bedsMin  !== null) parts.push(`{Beds} >= ${bedsMin}`);\nconst bathsMin = num(q.bathsMin); if (bathsMin !== null) parts.push(`{Baths} >= ${bathsMin}`);\n\nif (Array.isArray(q.types) && q.types.length) {\n  const ors = q.types\n    .filter(t => t && String(t).trim())\n    .map(t => `{Property Type} = \"${esc(String(t).trim())}\"`);\n  if (ors.length) parts.push(`OR(${ors.join(',')})`);\n}\n\n// Financing (multi-select stored as \"Cash;Conventional;FHA\")\nif (Array.isArray(q.financing) && q.financing.length) {\n  const ors = q.financing\n    .filter(f => f && String(f).trim())\n    .map(f => `FIND(\"${esc(String(f).trim())}\", ARRAYJOIN({Financing Allowed}))`);\n  if (ors.length) parts.push(`OR(${ors.join(',')})`);\n}\n\n// HOA true means checkbox is set\nif (q.hoa === true) {\n  parts.push(`{HOA}`);\n}\n\nconst formula = `AND(${parts.join(',')})`;\nitem.json.filterByFormula = formula;\n\n// Bubble forward for downstream nodes\nitem.json.prefs = q;\n\n// NEW: bubble buyer info from webhook for Buyer lookup\nconst buyer = $json.body?.buyer || {};\nitem.json.buyerPhone = buyer.phone || \"\";\nitem.json.buyerName  = buyer.name  || \"\";\n// (Optional) normalized digits-only phone for safer matching\nitem.json.buyerPhoneNormalized = (item.json.buyerPhone || \"\").replace(/\\D+/g, \"\");\n\nconsole.log('Airtable formula:', formula);\nreturn item;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        208,
+        0
+      ],
+      "id": "c7e0f816-acf0-4c4a-b2fd-0fb1ca3fd817",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "value": "appUm5Utwto9Hrdvr",
+          "mode": "list",
+          "cachedResultName": "NexKey CRM",
+          "cachedResultUrl": "https://airtable.com/appUm5Utwto9Hrdvr"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblJctIKwWeGCg6al",
+          "mode": "list",
+          "cachedResultName": "Deals",
+          "cachedResultUrl": "https://airtable.com/appUm5Utwto9Hrdvr/tblJctIKwWeGCg6al"
+        },
+        "filterByFormula": "={{ $json.filterByFormula }}",
+        "returnAll": false,
+        "limit": 25,
+        "options": {},
+        "sort": {
+          "property": [
+            {
+              "field": "Asking Price"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        416,
+        0
+      ],
+      "id": "bc7e99a6-ab40-4beb-beb5-e2dff8f1a555",
+      "name": "Search records",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "6igUEuUFP8ABKztZ",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// items = Airtable results (already filtered)\nconst records = items.map(i => i.json);\nif (!records.length) {\n  return [{ json: { status: 'no_match', matches: [] } }];\n}\n\n// pick the cheapest match\nrecords.sort((a, b) => (a['Asking Price'] ?? 0) - (b['Asking Price'] ?? 0));\nconst best = records[0];\n\n// Optional scoring\nconst prefs = $item(0).$node[\"Code in JavaScript\"].json.prefs || {};\nlet score = 0;\nif (best['City'] === prefs.city) score += 20;\nif (best['State'] === prefs.state) score += 10;\nif (best['Property Type'] && prefs.types && prefs.types.includes(best['Property Type'])) score += 20;\nif ((best['Asking Price'] ?? Infinity) <= (prefs.maxPrice ?? Infinity)) score += 20;\nif ((best['Beds'] ?? 0) >= (prefs.bedsMin ?? 0)) score += 15;\nif ((best['Baths'] ?? 0) >= (prefs.bathsMin ?? 0)) score += 15;\nscore = Math.min(100, score);\n\nconst scoreNormalized = score / 100; // <-- handy for Airtable numeric field\n\nreturn [{\n  json: {\n    status: 'ok',\n    dealRecordId: best.id,          // Airtable record id of Deals row\n    dealPublicId: best['Deal ID'],  // e.g. D-1001\n    score,                          // 0..100\n    scoreNormalized,                // 0..1 (use this in Airtable)\n    match: {\n      id: best['Deal ID'],\n      address: best['Address'],\n      city: best['City'],\n      state: best['State'],\n      zip: best['Zip'],\n      type: best['Property Type'],\n      beds: best['Beds'],\n      baths: best['Baths'],\n      price: best['Asking Price'],\n      url: best['URL'],\n      description: best['Description']\n    }\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        624,
+        0
+      ],
+      "id": "ad7b55a3-5cb3-4ed6-b932-84502f6d1be1",
+      "name": "Code in JavaScript1"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"status\": \"ok\",\n  \"matches\": \"{{ $json.results }}\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        1456,
+        0
+      ],
+      "id": "ca51ea0b-0685-42ab-b230-1b0f53fe71c0",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "value": "appUm5Utwto9Hrdvr",
+          "mode": "list",
+          "cachedResultName": "NexKey CRM",
+          "cachedResultUrl": "https://airtable.com/appUm5Utwto9Hrdvr"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tbluGsyL0Yme5JUna",
+          "mode": "list",
+          "cachedResultName": "Buyers",
+          "cachedResultUrl": "https://airtable.com/appUm5Utwto9Hrdvr/tbluGsyL0Yme5JUna"
+        },
+        "filterByFormula": "={{ 'REGEX_REPLACE(\"\" & {Phone}, \"\\\\\\\\D\", \"\") = REGEX_REPLACE(\"' + $item(0).$node[\"Code in JavaScript\"].json.buyerPhone + '\", \"\\\\\\\\D\", \"\")' }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        832,
+        0
+      ],
+      "id": "0af0ce62-4f28-4571-bce2-8370eaafcf65",
+      "name": "Search records1",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "6igUEuUFP8ABKztZ",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "base": {
+          "__rl": true,
+          "value": "appUm5Utwto9Hrdvr",
+          "mode": "list",
+          "cachedResultName": "NexKey CRM",
+          "cachedResultUrl": "https://airtable.com/appUm5Utwto9Hrdvr"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblb5YlbYWmJYxMH2",
+          "mode": "list",
+          "cachedResultName": "Matches",
+          "cachedResultUrl": "https://airtable.com/appUm5Utwto9Hrdvr/tblb5YlbYWmJYxMH2"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Deal ID": "={{ [ $item(0).$node[\"Code in JavaScript1\"].json.dealRecordId ] }}",
+            "Buyer ID": "={{ [ $json.id ] }}",
+            "Match Score": "={{ $item(0).$node[\"Code in JavaScript1\"].json.scoreNormalized }}",
+            "Match ID": "={{ $json.matchId }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Match ID",
+              "displayName": "Match ID",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Buyer ID",
+              "displayName": "Buyer ID",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Deal ID",
+              "displayName": "Deal ID",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Match Score",
+              "displayName": "Match Score",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Matched On",
+              "displayName": "Matched On",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Reason",
+              "displayName": "Reason",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Suggested",
+                  "value": "Suggested"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        1248,
+        0
+      ],
+      "id": "39cbfd44-b0ee-442b-b665-9b27f33e04cd",
+      "name": "Create a record",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "6igUEuUFP8ABKztZ",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const pad = n => String(n).padStart(4, '0');\nconst id = `M-${pad(Date.now() % 10000)}`;\n\n// Keep everything from the incoming item and add matchId\nreturn items.map(i => ({ json: { ...i.json, matchId: id } }));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1040,
+        0
+      ],
+      "id": "11beaecd-7443-4e51-846d-fa5c0175a9af",
+      "name": "Code in JavaScript2"
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Search records",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search records": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "Search records1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search records1": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a record": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript2": {
+      "main": [
+        [
+          {
+            "node": "Create a record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "pinData": {},
+  "triggerCount": 1,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  }
+}

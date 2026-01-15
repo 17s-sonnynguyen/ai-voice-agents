@@ -1,0 +1,4 @@
+Deal ID,Status,Address,City,State,Zip,Property Type,Beds,Baths,Square Feet,Lot Size,Asking Price,ARV,Repair Cost,Financing Allowed,HOA,Description,URL
+D-1001,Active,1234 Desert Bloom Dr,Phoenix,AZ,85016,Single Family,3,2,1520,5400,350000,420000,15000,Cash;Conventional;FHA,True,"Updated kitchen, near parks",https://nexkeycollective.com/buy-deals/1234-desert-bloom
+D-1002,Active,88 E Rio Salado Pkwy #305,Tempe,AZ,85281,Condo,2,2,1100,,475000,500000,5000,Cash;Conventional,True,Downtown Tempe condo with views,https://nexkeycollective.com/buy-deals/88-e-rio-salado-305
+D-1003,Active,742 N Evergreen,Mesa,AZ,85201,Single Family,3,2,1400,7200,295000,360000,20000,Cash;FHA;Conventional,False,Great starter home; needs paint,https://nexkeycollective.com/buy-deals/742-n-evergreen

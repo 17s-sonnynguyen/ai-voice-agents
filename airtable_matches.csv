@@ -1,0 +1,3 @@
+Match ID,Buyer ID,Deal ID,Match Score,Matched On,Reason,Status
+M-0001,B-0001,D-1001,0.92,2025-10-09,"City, price, beds/baths match",Suggested
+M-0002,B-0002,D-1002,0.88,2025-10-09,"City, property type, timeline",Suggested

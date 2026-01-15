@@ -1,0 +1,4 @@
+Buyer ID,Full Name,Phone,Email,City Preference,State,Min Price,Max Price,Property Types,Beds Min,Baths Min,Financing,Timeline,Notes,Lead Source,Do Not Call
+B-0001,Alex Carter,+14805551234,alex@example.com,Phoenix,AZ,200000,400000,Single Family;Townhouse,3,2,Conventional,30-60 days,Prefers renovated homes; HOA ok,Inbound Call,False
+B-0002,Priya Shah,+16025559876,priya@example.com,Tempe,AZ,250000,550000,Condo;Townhouse,2,2,Cash,<30 days,Wants walkable area,Inbound Call,False
+B-0003,Miguel Torres,+15205550123,miguel@example.com,Mesa,AZ,180000,320000,Single Family,3,2,FHA,60-90 days,Backyard required,Web Form,False

@@ -1,0 +1,897 @@
+{
+  "name": "buyer-intake",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "buyer-intake",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "7d53222c-c4b0-430b-8a59-226cfdd596ce",
+      "name": "Webhook",
+      "webhookId": "7e87e8c7-feaa-4cc6-af8f-5b67a70ed36e"
+    },
+    {
+      "parameters": {
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "value": "appUm5Utwto9Hrdvr",
+          "mode": "list",
+          "cachedResultName": "NexKey CRM",
+          "cachedResultUrl": "https://airtable.com/appUm5Utwto9Hrdvr"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tbluGsyL0Yme5JUna",
+          "mode": "list",
+          "cachedResultName": "Buyers",
+          "cachedResultUrl": "https://airtable.com/appUm5Utwto9Hrdvr/tbluGsyL0Yme5JUna"
+        },
+        "filterByFormula": "{Phone} = '{{ $json.phone }}'",
+        "returnAll": false,
+        "limit": 1,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        416,
+        0
+      ],
+      "id": "f01de084-4611-4bef-9fb1-e74aba3efb08",
+      "name": "Search records",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "6igUEuUFP8ABKztZ",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "67e8da73-e0f9-4e56-8246-02404e4ab3b3",
+              "leftValue": "={{ $items(\"Search records\").length > 0 }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        832,
+        0
+      ],
+      "id": "0fb4585e-3e1f-4238-8169-f6c89f650218",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "base": {
+          "__rl": true,
+          "value": "appUm5Utwto9Hrdvr",
+          "mode": "list",
+          "cachedResultName": "NexKey CRM",
+          "cachedResultUrl": "https://airtable.com/appUm5Utwto9Hrdvr"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tbluGsyL0Yme5JUna",
+          "mode": "list",
+          "cachedResultName": "Buyers",
+          "cachedResultUrl": "https://airtable.com/appUm5Utwto9Hrdvr/tbluGsyL0Yme5JUna"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Min Price": "={{$json.minPrice}}",
+            "Full Name": "={{$json.name}}",
+            "Email": "={{$json.email}}",
+            "Phone": "={{$json.phone}}",
+            "id": "{{ $json.records[0].id }}",
+            "Buyer ID": "={{$json.buyerId}}",
+            "City Preference": "={{$json.city}}",
+            "State": "={{$json.state}}",
+            "Max Price": "={{$json.maxPrice}}",
+            "Property Types": "={{$json.propertyTypes}}",
+            "Beds Min": "={{$json.bedsMin}}",
+            "Baths Min": "={{$json.bathsMin}}",
+            "Financing": "={{$json.financing}}",
+            "Timeline": "={{$json.timeline}}",
+            "Notes": "={{$json.notes}}",
+            "Lead Source": "={{$json.leadSource}}",
+            "Do Not Call": "{{$json.doNotCall}}",
+            "Matches": "{{$json.matches}}",
+            "Matches 2": "={{$json.matches2}}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": false
+            },
+            {
+              "id": "Buyer ID",
+              "displayName": "Buyer ID",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Full Name",
+              "displayName": "Full Name",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Phone",
+              "displayName": "Phone",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "City Preference",
+              "displayName": "City Preference",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "State",
+              "displayName": "State",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "AZ",
+                  "value": "AZ"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Min Price",
+              "displayName": "Min Price",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Max Price",
+              "displayName": "Max Price",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Property Types",
+              "displayName": "Property Types",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Beds Min",
+              "displayName": "Beds Min",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Baths Min",
+              "displayName": "Baths Min",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Financing",
+              "displayName": "Financing",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Timeline",
+              "displayName": "Timeline",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Notes",
+              "displayName": "Notes",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Lead Source",
+              "displayName": "Lead Source",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Inbound Call",
+                  "value": "Inbound Call"
+                },
+                {
+                  "name": "Web Form",
+                  "value": "Web Form"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Do Not Call",
+              "displayName": "Do Not Call",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Matches",
+              "displayName": "Matches",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Matches 2",
+              "displayName": "Matches 2",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        1040,
+        -96
+      ],
+      "id": "dae4da5f-4297-4588-8a53-7c0ac4c22923",
+      "name": "Update record",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "6igUEuUFP8ABKztZ",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "base": {
+          "__rl": true,
+          "value": "appUm5Utwto9Hrdvr",
+          "mode": "list",
+          "cachedResultName": "NexKey CRM",
+          "cachedResultUrl": "https://airtable.com/appUm5Utwto9Hrdvr"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tbluGsyL0Yme5JUna",
+          "mode": "list",
+          "cachedResultName": "Buyers",
+          "cachedResultUrl": "https://airtable.com/appUm5Utwto9Hrdvr/tbluGsyL0Yme5JUna"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Buyer ID": "={{$json.buyerId}}",
+            "Full Name": "={{$json.name}}",
+            "Phone": "={{$json.phone}}",
+            "Email": "={{$json.email}}",
+            "City Preference": "={{$json.city}}",
+            "Lead Source": "={{$json.leadSource}}",
+            "Min Price": "={{$json.minPrice}}",
+            "State": "={{$json.state}}",
+            "Max Price": "={{$json.maxPrice}}",
+            "Property Types": "={{$json.propertyTypes}}",
+            "Beds Min": "={{$json.bedsMin}}",
+            "Baths Min": "={{$json.bathsMin}}",
+            "Financing": "={{$json.financing}}",
+            "Timeline": "={{$json.timeline}}",
+            "Notes": "={{$json.notes}}",
+            "Do Not Call": "={{$json.doNotCall}}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Buyer ID",
+              "displayName": "Buyer ID",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Full Name",
+              "displayName": "Full Name",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Phone",
+              "displayName": "Phone",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "City Preference",
+              "displayName": "City Preference",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "State",
+              "displayName": "State",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "AZ",
+                  "value": "AZ"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Min Price",
+              "displayName": "Min Price",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Max Price",
+              "displayName": "Max Price",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Property Types",
+              "displayName": "Property Types",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Beds Min",
+              "displayName": "Beds Min",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Baths Min",
+              "displayName": "Baths Min",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Financing",
+              "displayName": "Financing",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Timeline",
+              "displayName": "Timeline",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Notes",
+              "displayName": "Notes",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Lead Source",
+              "displayName": "Lead Source",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Inbound Call",
+                  "value": "Inbound Call"
+                },
+                {
+                  "name": "Web Form",
+                  "value": "Web Form"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Do Not Call",
+              "displayName": "Do Not Call",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        1040,
+        96
+      ],
+      "id": "82decba1-7596-4eb1-8f16-5aa97e044b8e",
+      "name": "Create a record",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "6igUEuUFP8ABKztZ",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"status\": \"ok\",\n  \"buyerId\": \"{{ $json.fields['Buyer ID'] }}\",\n  \"message\": \"Buyer record updated successfully\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        1248,
+        -96
+      ],
+      "id": "bb95f4c9-db9e-4add-8e71-fb98ebaa2dd0",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"status\": \"ok\",\n  \"buyerId\": \"{{ $json.fields['Buyer ID'] }}\",\n  \"message\": \"New buyer created successfully\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        1248,
+        96
+      ],
+      "id": "f5c482f6-0d4f-4e6b-bbfd-9a5035a1d7df",
+      "name": "Respond to Webhook1"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        624,
+        0
+      ],
+      "id": "5a19f734-9a14-45b0-933a-ca4bd45a8433",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "0b6f74ec-d505-4df6-8b4c-e35580294754",
+              "name": "name",
+              "value": "={{ $json.body.name ?? $json.body.fullName ?? '' }}",
+              "type": "string"
+            },
+            {
+              "id": "f3fabefe-2b3c-4d1e-94d2-6f8cad832ef8",
+              "name": "email",
+              "value": "={{ ($json.body.email ?? '').toLowerCase().trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "366597e5-cc67-41bf-8c38-e5837828f236",
+              "name": "phone",
+              "value": "={{ ($json.body.phone ?? '').replace(/\\D/g,'') }}",
+              "type": "string"
+            },
+            {
+              "id": "c459e494-edec-4a2f-b41b-6deb6a8195a0",
+              "name": "buyerId",
+              "value": "={{ 'B-' + (($json.body.phone ?? '').replace(/\\D/g,'').slice(-4) || String(Date.now()).slice(-4)) }}",
+              "type": "string"
+            },
+            {
+              "id": "cee13129-0e03-45e1-be09-5d60ac28bdda",
+              "name": "city",
+              "value": "={{ $json.body.cityPreference ?? $json.body.city ?? '' }}",
+              "type": "string"
+            },
+            {
+              "id": "87ef983c-28be-4891-8e6a-f17ab1c29cc2",
+              "name": "state",
+              "value": "={{ (($json.body.state ?? '') + '').trim().toUpperCase().slice(0,2) }}",
+              "type": "string"
+            },
+            {
+              "id": "64384964-9237-4d0b-8c1e-fb094d500882",
+              "name": "minPrice",
+              "value": "={{\n  $json.body.minPrice !== undefined && $json.body.minPrice !== null && String($json.body.minPrice).trim() !== ''\n    ? Number(String($json.body.minPrice).replace(/[^0-9.-]/g, ''))\n    : null\n}}",
+              "type": "string"
+            },
+            {
+              "id": "a6f77e49-0e66-41a8-8c05-00e5668ba56f",
+              "name": "maxPrice",
+              "value": "={{\n  $json.body.maxPrice !== undefined && $json.body.maxPrice !== null && String($json.body.maxPrice).trim() !== ''\n    ? Number(String($json.body.maxPrice).replace(/[^0-9.-]/g, ''))\n    : null\n}}",
+              "type": "string"
+            },
+            {
+              "id": "bb6d9816-fc41-43df-b116-a03fece5c873",
+              "name": "bedsMin",
+              "value": "={{ parseInt($json.body.bedsMin ?? 0) || 0 }}",
+              "type": "string"
+            },
+            {
+              "id": "4726397f-586f-4e5f-8400-7fa6fdde2cee",
+              "name": "bathsMin",
+              "value": "={{ parseInt($json.body.bathsMin ?? 0) || 0 }}",
+              "type": "string"
+            },
+            {
+              "id": "f0512075-d5bc-493d-9526-d315e4230a2f",
+              "name": "propertyTypes",
+              "value": "={{ Array.isArray($json.body.propertyTypes)\n    ? $json.body.propertyTypes.map(s => String(s).trim()).filter(Boolean).join(', ')\n    : String($json.body.propertyTypes ?? '').trim()\n}}",
+              "type": "string"
+            },
+            {
+              "id": "580eb6d9-ab65-4983-9119-b5cb3867d254",
+              "name": "financing",
+              "value": "={{ String($json.body.financing ?? '').trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "a77d47a8-3a45-4fbe-a2d7-d391b1ebb80d",
+              "name": "timeline",
+              "value": "={{ String($json.body.timeline ?? '').trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "9a0fd191-ac2e-46b4-9b5d-4b41254060b9",
+              "name": "notes",
+              "value": "={{ ($json.body.notes ?? '').trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "83d619ab-f963-487e-b782-e429ed6488df",
+              "name": "leadSource",
+              "value": "={{ \n  (() => {\n    const raw = (($json.body.leadSource ?? '') + '').toLowerCase();\n    if (['inbound call','call','phone','voice','vapi'].some(k => raw.includes(k))) return 'Inbound Call';\n    if (['web','form','site','website'].some(k => raw.includes(k))) return 'Web Form';\n    return 'Inbound Call';\n  })() \n}}",
+              "type": "string"
+            },
+            {
+              "id": "96c60bc2-e730-447d-84de-88b08c0a04f0",
+              "name": "doNotCall",
+              "value": "={{ String($json.body.doNotCall ?? '').trim() || 'No' }}",
+              "type": "string"
+            },
+            {
+              "id": "6bf7a46d-ea3b-4254-b139-03c511d8e2f5",
+              "name": "matches",
+              "value": "={{ Array.isArray($json.body.matches) ? $json.body.matches : [] }}",
+              "type": "string"
+            },
+            {
+              "id": "ecac3059-15bf-4ee2-863d-81eb379c2fa0",
+              "name": "matches2",
+              "value": "={{ Array.isArray($json.body.matches2) ? $json.body.matches2 : [] }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        208,
+        0
+      ],
+      "id": "6ba05da3-f7a8-4e0c-9162-581f2bb4d708",
+      "name": "Edit Fields"
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search records": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Update record",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Create a record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update record": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a record": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Search records",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "pinData": {},
+  "triggerCount": 1,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  }
+}
